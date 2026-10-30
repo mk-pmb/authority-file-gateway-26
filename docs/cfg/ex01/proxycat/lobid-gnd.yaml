@@ -1,0 +1,41 @@
+%YAML 1.2
+# -*- coding: 'UTF-8, tab-width: 2 -*-'
+---
+
+^:  # '^' = Catalog ID is the file basename.
+
+  subject:
+    dc:title:     'Gemeinsame Normdatei'
+    as:homepage:  'https://de.wikipedia.org/wiki/Gemeinsame_Normdatei'
+
+
+  apiUrl:
+    # lobid API docs: https://lobid.org/gnd/api
+    - 'https://lobid.org/gnd/search'
+    - '?q=%Qs'
+    - '&from=%Ro'
+    - '&size=%Rn'
+    - '&format=json:preferredName'
+    # - ',type'
+    - ',professionOrOccupation'
+    - ',dateOfBirth'
+    - ',placeOfBirth'
+    - ',dateOfDeath'
+    - ',placeOfDeath'
+    - ',periodOfActivity'
+    # - ',gender'
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+...
