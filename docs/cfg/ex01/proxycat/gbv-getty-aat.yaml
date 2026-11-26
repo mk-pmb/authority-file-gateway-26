@@ -1,0 +1,34 @@
+%YAML 1.2
+# -*- coding: 'UTF-8, tab-width: 2 -*-'
+---
+
+^:  # '^' = Catalog ID is the file basename.
+
+  subject:
+    dc:title: 'Getty AAT'
+    as:homepage: 'https://www.getty.edu/research/tools/vocabularies/aat/'
+
+  flavor: 'gbv-opensearch'
+
+  apiUrl:
+    # API docs: https://ws.gbv.de/suggest/getty/?info
+    - 'https://ws.gbv.de/suggest/getty/'
+    - '?language=de'
+    - '&voc=aat'
+    - '&searchstring=%Qs'
+    - '&count=%Qn'
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+...

@@ -1,0 +1,31 @@
+%YAML 1.2
+# -*- coding: 'UTF-8, tab-width: 2 -*-'
+---
+
+^:  # '^' = Catalog ID is the file basename.
+
+  subject:
+    dc:title: 'GeoNames v2'
+    as:homepage: 'https://www.geonames.org/'
+
+  flavor: 'gbv-opensearch'
+
+  apiUrl:
+    # API docs: https://ws.gbv.de/suggest/geonames2/?info
+    - 'https://ws.gbv.de/suggest/geonames2/'
+    - '?language=de'
+    - '&searchterm=%Qs'
+    - '&count=%Qn'
+
+
+
+
+
+
+
+
+
+
+
+
+...

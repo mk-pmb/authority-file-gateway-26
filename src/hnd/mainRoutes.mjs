@@ -4,6 +4,7 @@ import memCatHnd from './memCat.mjs';
 import proxyCatHnd from './proxyCat.mjs';
 
 // ==BEGIN== install proxycat flavors
+import './gbvOpenSearch.mjs';
 import './lobidGnd.mjs';
 // ==ENDOF== install proxycat flavors
 
