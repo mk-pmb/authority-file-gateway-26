@@ -6,6 +6,7 @@ import proxyCatHnd from './proxyCat.mjs';
 // ==BEGIN== install proxycat flavors
 import './gbvOpenSearch.mjs';
 import './lobidGnd.mjs';
+import './wikidata.mjs';
 // ==ENDOF== install proxycat flavors
 
 

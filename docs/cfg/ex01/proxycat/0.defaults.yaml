@@ -7,6 +7,15 @@
   defaultUpstreamTimeoutSec: 3
   # ^-- Should be a bit shorter than response_timeout_sec.
 
+  # userAgentContactInfo: ''
+  # A contact website and/or email is required to comply with WikiMedia's
+  # robot policy: https://wikitech.wikimedia.org/wiki/Robot_policy
+  # It's also customary to set one in general, so upstream server operators
+  # can find a friendly solution in case your bot causes problems.
+  # If you use symlinks to have this file auto-updated by git,
+  # you may want to set this value in `0.defaults.@local.yaml` instead.
+
+
 
 
 

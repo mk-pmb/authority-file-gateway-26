@@ -1,0 +1,36 @@
+%YAML 1.2
+# -*- coding: 'UTF-8, tab-width: 2 -*-'
+---
+
+^:  # '^' = Catalog ID is the file basename.
+
+  subject:
+    dc:title: 'Wikidata'
+    as:homepage: 'https://www.wikidata.org/wiki/'
+    # ^-- For the Wikidata proxy flavor, the homepage also is
+    #     the base URL for Q pages.
+
+  apiUrl:
+    # API docs: https://www.wikidata.org/wiki/Wikidata:REST_API
+    - 'https://www.wikidata.org/w/rest.php/'
+    - 'wikibase/v1/'
+    - 'suggest/items'
+    - '?q=%Qs'
+    - '&language=de'
+    - '&offset=%Ro'
+    - '&limit=%Rn'
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+...

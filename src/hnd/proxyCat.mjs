@@ -4,6 +4,8 @@ import axios from 'axios';
 import httpErrors from '@ubhd-as22/http-server-base/src/httpErrors.mjs';
 import loMapValues from 'lodash.mapvalues';
 
+import pkgManif from '../../package.json' with { type: 'json' };
+
 import learnCatalogFromCfgDict from './learnCatalogFromCfgDict.mjs';
 import kisi from './kitchenSink.mjs';
 
@@ -48,7 +50,19 @@ const EX = {
     const { state } = learnCtx;
     loMapValues({
       defaultUpstreamTimeoutSec: 'pos num',
+      userAgentContactInfo: 'nonEmpty str',
     }, function copy(rule, key) { state[key] = mustPopCfgMeta(rule, key); });
+
+    const axiosDefaults = {
+      headers: {
+        'Accept-Encoding': 'gzip, deflate', // required for WikiMedia
+      },
+    };
+    axiosDefaults.headers['User-Agent'] = (pkgManif.name
+      + '/' + pkgManif.version
+      + ' (' + state.userAgentContactInfo + ')');
+
+    state.axiosClient = axios.create(axiosDefaults);
   },
 
 
@@ -82,9 +96,11 @@ const EX = {
 
   async defaultMinimalLearnConfig(learnCtx, popGndSpec) {
     const { catInfo } = learnCtx;
+    const flavorImpl = EX.flavors.get(catInfo.flavorName);
     loMapValues({
       apiUrl: 'nonEmpty str | nonEmpty ary',
       subject: 'nonEmpty dictObj',
+      ...flavorImpl.catInfoExtraCopyRules,
     }, function copy(rule, key) { catInfo[key] = popGndSpec(rule, key); });
     if (Array.isArray(catInfo.apiUrl)) {
       catInfo.apiUrl = catInfo.apiUrl.join('');
@@ -93,10 +109,9 @@ const EX = {
 
 
   async searchHndImpl(searchReqCtx) {
+    const { catInfo, logCkp, qryParsed } = searchReqCtx;
+    const flavorImpl = EX.flavors.get(catInfo.flavorName);
     const srCtx = { ...searchReqCtx };
-    const { catInfo, logCkp, qryParsed } = srCtx;
-    const { flavorName } = catInfo;
-    const flavorImpl = EX.flavors.get(flavorName);
 
     if (qryParsed.o && (!flavorImpl.canPaginate)) {
       throw badRequest('This catalog does not support pagination.');
@@ -126,7 +141,7 @@ const EX = {
 
     const axiosResult = (srCtx.proxyReq && (await (flavorImpl.sendProxyReq
       || EX.axiosRequest)(srCtx)));
-    srCtx.replyData = axiosResult.data;
+    srCtx.replyData = axiosResult?.data;
     const duraSec = axiosResult.duration / 1e3;
     srCtx.replyMeta.upstreamRequestDurationSec = duraSec;
     const replyList = ((flavorImpl.fmtReplyData || alwaysFalse)(srCtx)
@@ -137,6 +152,8 @@ const EX = {
 
 
   async axiosRequest(searchReqCtx) {
+    const { catInfo } = searchReqCtx;
+    const flavorImpl = EX.flavors.get(catInfo.flavorName);
     const {
       onFailLogDetails,
       ...arq
@@ -147,20 +164,33 @@ const EX = {
 
       onFailLogDetails: alwaysFalse,
 
-      ...searchReqCtx.catInfo.axiosConfig,
+      ...catInfo.axiosConfig,
       ...searchReqCtx.proxyReq,
     };
     try {
-      const axiosResult = await axios(arq);
+      const axiosResult = await EX.state().axiosClient(arq);
       return axiosResult;
     } catch (caught) {
       if (caught.name !== 'AxiosError') { throw caught; }
+
+      const recovered = await (flavorImpl?.recoverFromAxiosErr
+        || alwaysFalse)(caught, searchReqCtx);
+      if (recovered) { return { caught, data: recovered }; }
+
       let msg = sTrim(caught.message);
-      if (caught.code) { msg = caught.code + (msg && ': ') + msg; }
+      if (caught.code) {
+        msg = caught.code + (msg && ': ') + msg;
+        if (caught.code === 429) { // Too many requests
+          const raRaw = caught.headers['Retry-After'];
+          console.error('Retry-After:', raRaw);
+        }
+      }
+      /*
       if (caught.response) {
         console.debug('Axios Error has response:',
           Object.keys(caught.response));
       }
+      */
       onFailLogDetails('ProxyCat axiosRequest failure:', msg,
         'while trying to', arq.method, arq.url);
       const err = (caught.response ? badGateway : gatewayTimeout)(msg);
